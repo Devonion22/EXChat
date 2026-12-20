@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "644376856139",
+    "firebase_url": "https://exchats-2cf9f-default-rtdb.firebaseio.com",
+    "project_id": "exchats-2cf9f",
+    "storage_bucket": "exchats-2cf9f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:644376856139:android:a3f89ac778796c79be6fce",
+        "android_client_info": {
+          "package_name": "com.rpdevelopment.exchat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "644376856139-b0s0boq996b432jttidmfa9u9br7d8nm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCFjwfEK4wWadrswidKXwe2GGlt63CH_z0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "644376856139-b0s0boq996b432jttidmfa9u9br7d8nm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

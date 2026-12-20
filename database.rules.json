@@ -1,0 +1,119 @@
+﻿{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "publicProfiles": {
+      ".read": "auth != null",
+      ".indexOn": ["username", "displayNameLowercase"],
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['uid', 'displayName', 'displayNameLowercase', 'username', 'photoUrl']) && !newData.child('email').exists() && !newData.child('usernameChangedAt').exists() && newData.child('uid').val() == $uid && newData.child('displayName').isString() && newData.child('displayNameLowercase').isString() && newData.child('username').isString() && (newData.child('username').val() == '' || newData.child('username').val().matches(/^[a-z0-9_]{3,20}$/)) && newData.child('photoUrl').isString()"
+      }
+    },
+    "usernames": {
+      ".read": "auth != null",
+      "$username": {
+        ".write": "auth != null && $username.matches(/^[a-z0-9_]{3,20}$/) && (newData.val() == auth.uid || data.val() == auth.uid)",
+        ".validate": "!newData.exists() || (newData.isString() && newData.val() == auth.uid)"
+      }
+    },
+    "emailIndex": {
+      ".read": false,
+      ".write": false
+    },
+    "contacts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "chats": {
+      "$ownerUid": {
+        ".read": "auth != null && auth.uid == $ownerUid",
+        "$roomId": {
+          ".write": "auth != null && (auth.uid == $ownerUid || (root.child('chatMembers').child($roomId).child('participant1').val() == auth.uid && root.child('chatMembers').child($roomId).child('participant2').val() == $ownerUid && newData.child('recipientUid').val() == auth.uid && newData.child('chatId').val() == $roomId && newData.child('lastMessageSenderId').val() == auth.uid) || (root.child('chatMembers').child($roomId).child('participant2').val() == auth.uid && root.child('chatMembers').child($roomId).child('participant1').val() == $ownerUid && newData.child('recipientUid').val() == auth.uid && newData.child('chatId').val() == $roomId && newData.child('lastMessageSenderId').val() == auth.uid) || (root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true && root.child('chatMembers').child($roomId).child('members').child($ownerUid).val() == true && newData.child('isGroup').val() == true && newData.child('chatId').val() == $roomId && newData.child('lastMessageSenderId').val() == auth.uid) || (root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('creatorUid').val() == auth.uid && ((!newData.exists() && data.child('isGroup').val() == true && data.child('adminUid').val() == auth.uid) || (newData.exists() && newData.child('isGroup').val() == true && newData.child('adminUid').val() == auth.uid && newData.child('chatId').val() == $roomId && newData.child('memberIds').child($ownerUid).val() == true))) || (!root.child('chatMembers').child($roomId).exists() && !data.exists() && newData.child('isGroup').val() == true && newData.child('adminUid').val() == auth.uid && newData.child('chatId').val() == $roomId && newData.child('memberIds').child(auth.uid).val() == true && newData.child('memberIds').child($ownerUid).val() == true))",
+          "memberIds": {
+            "$memberUid": {
+              ".write": "auth != null && auth.uid == $memberUid && auth.uid != root.child('chatMembers').child($roomId).child('creatorUid').val() && root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true && root.child('chatMembers').child($roomId).child('members').child($ownerUid).val() == true && !newData.exists()"
+            }
+          },
+          "memberNames": {
+            "$memberUid": {
+              ".write": "auth != null && auth.uid == $memberUid && auth.uid != root.child('chatMembers').child($roomId).child('creatorUid').val() && root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true && root.child('chatMembers').child($roomId).child('members').child($ownerUid).val() == true && !newData.exists()"
+            }
+          },
+          "memberPhotoUrls": {
+            "$memberUid": {
+              ".write": "auth != null && auth.uid == $memberUid && auth.uid != root.child('chatMembers').child($roomId).child('creatorUid').val() && root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true && root.child('chatMembers').child($roomId).child('members').child($ownerUid).val() == true && !newData.exists()"
+            }
+          }
+        }
+      }
+    },
+    "chatMembers": {
+      "$roomId": {
+        ".read": "auth != null && ((data.child('type').val() == 'group' && data.child('members').child(auth.uid).val() == true) || data.child('participant1').val() == auth.uid || data.child('participant2').val() == auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('type').val() == 'group' && newData.child('creatorUid').val() == auth.uid && newData.child('members').child(auth.uid).val() == true) || (data.exists() && data.child('type').val() == 'group' && data.child('creatorUid').val() == auth.uid && newData.child('type').val() == 'group' && newData.child('creatorUid').val() == auth.uid && newData.child('members').child(auth.uid).val() == true) || (!data.exists() && newData.child('type').val() == 'direct' && (newData.child('participant1').val() == auth.uid || newData.child('participant2').val() == auth.uid)) || (data.exists() && data.child('type').val() != 'group' && (data.child('participant1').val() == auth.uid || data.child('participant2').val() == auth.uid) && newData.child('participant1').val() == data.child('participant1').val() && newData.child('participant2').val() == data.child('participant2').val()))",
+        ".validate": "(newData.child('type').val() == 'group' && newData.hasChildren(['name', 'creatorUid', 'members']) && newData.child('name').isString() && newData.child('name').val().matches(/^.{2,40}$/) && newData.child('creatorUid').isString() && newData.child('members').hasChildren() && newData.child('members').child(newData.child('creatorUid').val()).val() == true) || ((newData.child('type').val() == 'direct' || !newData.child('type').exists()) && newData.hasChildren(['participant1', 'participant2']) && newData.child('participant1').isString() && newData.child('participant2').isString() && newData.child('participant1').val() != newData.child('participant2').val() && ($roomId == newData.child('participant1').val() + '_' + newData.child('participant2').val() || $roomId == newData.child('participant2').val() + '_' + newData.child('participant1').val()))",
+        "groupPhotoUrl": {
+          ".validate": "!newData.exists() || (newData.isString() && (newData.val() == '' || newData.val().matches(/^https:\\/\\/res[.]cloudinary[.]com\\/[a-zA-Z0-9_-]+\\/image\\/upload\\/.+$/)))"
+        },
+        "members": {
+          "$memberUid": {
+            ".write": "auth != null && auth.uid == $memberUid && auth.uid != root.child('chatMembers').child($roomId).child('creatorUid').val() && root.child('chatMembers').child($roomId).child('type').val() == 'group' && data.val() == true && !newData.exists()"
+          }
+        },
+        "memberNames": {
+          "$memberUid": {
+            ".write": "auth != null && auth.uid == $memberUid && auth.uid != root.child('chatMembers').child($roomId).child('creatorUid').val() && root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true && !newData.exists()"
+          }
+        },
+        "memberPhotoUrls": {
+          "$memberUid": {
+            ".write": "auth != null && auth.uid == $memberUid && auth.uid != root.child('chatMembers').child($roomId).child('creatorUid').val() && root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true && !newData.exists()"
+          }
+        }
+      }
+    },
+    "messages": {
+      "$roomId": {
+        ".read": "auth != null && ((root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true) || root.child('chatMembers').child($roomId).child('participant1').val() == auth.uid || root.child('chatMembers').child($roomId).child('participant2').val() == auth.uid)",
+        "$messageId": {
+          ".write": "auth != null && !data.exists() && newData.child('messageId').val() == $messageId && newData.child('senderId').val() == auth.uid && !newData.child('readBy').exists() && !newData.child('reactions').exists() && ((root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true && newData.child('receiverId').val() == $roomId) || (root.child('chatMembers').child($roomId).child('type').val() != 'group' && ((root.child('chatMembers').child($roomId).child('participant1').val() == auth.uid && newData.child('receiverId').val() == root.child('chatMembers').child($roomId).child('participant2').val()) || (root.child('chatMembers').child($roomId).child('participant2').val() == auth.uid && newData.child('receiverId').val() == root.child('chatMembers').child($roomId).child('participant1').val()))))",
+          ".validate": "newData.hasChildren(['messageId', 'senderId', 'receiverId', 'text', 'timestamp']) && newData.child('messageId').isString() && newData.child('senderId').isString() && newData.child('receiverId').isString() && newData.child('text').isString() && newData.child('timestamp').isNumber() && (((!newData.child('type').exists() || newData.child('type').val() == 'text') && newData.child('text').val().length > 0) || (newData.child('type').val() == 'voice' && newData.child('text').val() == '' && newData.child('audioUrl').isString() && newData.child('audioUrl').val().matches(/^https:\\/\\/res[.]cloudinary[.]com\\/[a-zA-Z0-9_-]+\\/video\\/upload\\/.+$/) && newData.child('durationMs').isNumber() && newData.child('durationMs').val() > 0 && newData.child('durationMs').val() <= 120000) || (newData.child('type').val() == 'image' && newData.child('imageUrl').isString() && newData.child('imageUrl').val().matches(/^https:\\/\\/res[.]cloudinary[.]com\\/[a-zA-Z0-9_-]+\\/image\\/upload\\/.+$/)))",
+          "reactions": {
+            "$uid": {
+              ".write": "auth != null && auth.uid == $uid && ((root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true) || root.child('chatMembers').child($roomId).child('participant1').val() == auth.uid || root.child('chatMembers').child($roomId).child('participant2').val() == auth.uid)",
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 8)"
+            }
+          },
+          "readBy": {
+            "$uid": {
+              ".write": "auth != null && auth.uid == $uid && ((root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true) || root.child('chatMembers').child($roomId).child('participant1').val() == auth.uid || root.child('chatMembers').child($roomId).child('participant2').val() == auth.uid)",
+              ".validate": "!newData.exists() || newData.isNumber()"
+            }
+          }
+        }
+      }
+    },
+    "typing": {
+      "$roomId": {
+        ".read": "auth != null && ((root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true) || root.child('chatMembers').child($roomId).child('participant1').val() == auth.uid || root.child('chatMembers').child($roomId).child('participant2').val() == auth.uid)",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && ((root.child('chatMembers').child($roomId).child('type').val() == 'group' && root.child('chatMembers').child($roomId).child('members').child(auth.uid).val() == true) || root.child('chatMembers').child($roomId).child('participant1').val() == auth.uid || root.child('chatMembers').child($roomId).child('participant2').val() == auth.uid)",
+          ".validate": "!newData.exists() || (newData.isBoolean() && newData.val() == true)"
+        }
+      }
+    },
+    "notificationTokens": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}
