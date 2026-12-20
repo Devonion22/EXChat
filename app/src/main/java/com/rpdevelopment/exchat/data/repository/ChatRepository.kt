@@ -416,7 +416,11 @@ class ChatRepository @Inject constructor(
                 }
                 emitChats()
                 val profileUids = currentChats.flatMap { chat ->
-                    if (chat.isGroup) chat.memberPhotoUrls.keys else listOf(chat.recipientUid)
+                    if (chat.isGroup) {
+                        chat.memberIds.filterValues { it }.keys + chat.memberPhotoUrls.keys
+                    } else {
+                        listOf(chat.recipientUid)
+                    }
                 }.filter(String::isNotBlank).distinct()
                 updateProfileListeners(profileUids.toSet())
             }

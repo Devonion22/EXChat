@@ -20,5 +20,7 @@ data class ChatItem(
 
 internal fun ChatItem.withLatestProfilePhotos(photoUrls: Map<String, String>): ChatItem = copy(
     recipientPhotoUrl = photoUrls[recipientUid] ?: recipientPhotoUrl,
-    memberPhotoUrls = memberPhotoUrls.mapValues { (uid, photoUrl) -> photoUrls[uid] ?: photoUrl },
+    memberPhotoUrls = (memberPhotoUrls.keys + memberIds.filterValues { it }.keys).associateWith { uid ->
+        photoUrls[uid] ?: memberPhotoUrls[uid].orEmpty()
+    },
 )

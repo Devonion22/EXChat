@@ -130,6 +130,7 @@ fun ConversationPage(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val messages = (messagesState as? MessagesUiState.Content)?.messages.orEmpty()
+    var hasPositionedAtLatest by remember(chat.chatId, chat.recipientUid) { mutableStateOf(false) }
     var isRecording by remember { mutableStateOf(false) }
     var recordingElapsedMs by remember { mutableStateOf(0L) }
     var recordedDurationMs by remember { mutableStateOf(0L) }
@@ -321,8 +322,20 @@ fun ConversationPage(
         }
     }
 
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) listState.animateScrollToItem(conversationItems.lastIndex)
+    LaunchedEffect(chat.chatId, chat.recipientUid, messages.size) {
+        if (messages.isNotEmpty()) {
+            if (!hasPositionedAtLatest) {
+                listState.scrollToItem(conversationItems.lastIndex)
+                hasPositionedAtLatest = true
+            } else {
+                val layoutInfo = listState.layoutInfo
+                val lastVisibleItemIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+                val nearBottomIndex = (layoutInfo.totalItemsCount - 3).coerceAtLeast(0)
+                if (lastVisibleItemIndex >= nearBottomIndex) {
+                    listState.animateScrollToItem(conversationItems.lastIndex)
+                }
+            }
+        }
     }
 
     Column(modifier = modifier.fillMaxSize()) {

@@ -31,4 +31,17 @@ class ChatItemTest {
         assertEquals("https://example.com/new.jpg", refreshed.memberPhotoUrls["friend"])
         assertEquals("https://example.com/cached.jpg", refreshed.memberPhotoUrls["offline"])
     }
+
+    @Test
+    fun withLatestProfilePhotosAddsMembersFromOlderGroupsWithoutPhotoEntries() {
+        val chat = ChatItem(
+            isGroup = true,
+            memberIds = mapOf("friend" to true, "former-member" to false),
+        )
+
+        val refreshed = chat.withLatestProfilePhotos(mapOf("friend" to "https://example.com/friend.jpg"))
+
+        assertEquals("https://example.com/friend.jpg", refreshed.memberPhotoUrls["friend"])
+        assertEquals(false, refreshed.memberPhotoUrls.containsKey("former-member"))
+    }
 }

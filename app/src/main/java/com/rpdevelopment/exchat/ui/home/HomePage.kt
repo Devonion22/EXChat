@@ -107,6 +107,7 @@ import com.rpdevelopment.exchat.R
 import com.rpdevelopment.exchat.data.model.ChatItem
 import com.rpdevelopment.exchat.data.model.Contact
 import com.rpdevelopment.exchat.data.model.User
+import com.rpdevelopment.exchat.data.repository.EmulatorShowcase
 import com.rpdevelopment.exchat.ui.auth.LoginBackground
 import com.rpdevelopment.exchat.ui.chats.ConversationPage
 import com.rpdevelopment.exchat.ui.components.AppLanguageSelector
@@ -278,22 +279,24 @@ fun HomePage(
                     actions = {
                         currentChat?.let { chat ->
                             if (chat.isGroup) {
-                                IconButton(
-                                    onClick = {
-                                        if (chat.adminUid == userId) showGroupManagementDialog = true
-                                        else showLeaveGroupDialog = true
-                                    },
-                                ) {
-                                    Icon(
-                                        imageVector = if (chat.adminUid == userId) {
-                                            Icons.Default.Settings
-                                        } else {
-                                            Icons.AutoMirrored.Filled.ExitToApp
+                                if (!EmulatorShowcase.isShowcaseChat(chat)) {
+                                    IconButton(
+                                        onClick = {
+                                            if (chat.adminUid == userId) showGroupManagementDialog = true
+                                            else showLeaveGroupDialog = true
                                         },
-                                        contentDescription = stringResource(
-                                            if (chat.adminUid == userId) R.string.manage_group else R.string.leave_group,
-                                        ),
-                                    )
+                                    ) {
+                                        Icon(
+                                            imageVector = if (chat.adminUid == userId) {
+                                                Icons.Default.Settings
+                                            } else {
+                                                Icons.AutoMirrored.Filled.ExitToApp
+                                            },
+                                            contentDescription = stringResource(
+                                                if (chat.adminUid == userId) R.string.manage_group else R.string.leave_group,
+                                            ),
+                                        )
+                                    }
                                 }
                                 ChatAvatar(
                                     chat = chat,
@@ -379,6 +382,11 @@ fun HomePage(
             ) {
                 AnimatedContent(
                     targetState = currentChat,
+                    contentKey = { chat ->
+                        chat?.let {
+                            if (it.isGroup) "group:${it.chatId}" else "direct:${it.recipientUid.ifBlank { it.chatId }}"
+                        }
+                    },
                     transitionSpec = {
                         if (targetState != null) {
                             (slideInVertically { height -> height } + fadeIn(animationSpec = tween(300))) togetherWith
@@ -454,10 +462,12 @@ fun HomePage(
                                     state = chatListState,
                                     onChatClick = { chat -> activeChat = chat },
                                     onChatLongPress = { chat ->
-                                        if (chat.isGroup) {
-                                            if (chat.adminUid != userId) chatToLeave = chat
-                                        } else {
-                                            chatToDelete = chat
+                                        if (!EmulatorShowcase.isShowcaseChat(chat)) {
+                                            if (chat.isGroup) {
+                                                if (chat.adminUid != userId) chatToLeave = chat
+                                            } else {
+                                                chatToDelete = chat
+                                            }
                                         }
                                     },
                                     onStartNewChat = { selectedTab = HomeTab.Contacts },
